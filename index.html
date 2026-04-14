@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoodLens Cognitive Engine™ — Samika</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{--bg:#f4f7fb;--card:#fff;--text:#16202a;--muted:#64748b;--accent:#6c5ce7;--border:#e2e8f0;--soft:#eef2ff;--ok:#16a34a;--warn:#b91c1c;--glow:rgba(108,92,231,.14)}
+    [data-theme="dark"]{--bg:#0f172a;--card:#111827;--text:#e5e7eb;--muted:#94a3b8;--accent:#8b5cf6;--border:#243042;--soft:#1f2937;--glow:rgba(139,92,246,.16)}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:linear-gradient(180deg,#eef4ff,#f7f8fc);color:var(--text);transition:.2s}
+    [data-theme="dark"] body{background:linear-gradient(180deg,#0b1220,#111827)}
+    .wrap{max-width:1320px;margin:0 auto;padding:24px}
+    .hero{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+    h1{margin:0;font-size:clamp(28px,4vw,46px)} .sub{color:var(--muted);margin-top:8px;max-width:860px;line-height:1.5}
+    .nameBadge{display:inline-block;padding:8px 14px;border-radius:999px;background:linear-gradient(135deg,#ede9fe,#dbeafe);color:#5b21b6;font-weight:800;letter-spacing:.5px;margin-bottom:10px;box-shadow:0 8px 20px rgba(91,33,182,.12)}
+    [data-theme="dark"] .nameBadge{background:linear-gradient(135deg,#312e81,#1e3a8a);color:#ddd6fe}
+    .sysRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+    .sysBadge{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#ecfeff;border:1px solid #a5f3fc;color:#155e75;font-weight:700;font-size:13px}
+    [data-theme="dark"] .sysBadge{background:#062b35;border-color:#155e75;color:#8be9ff}
+    .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+    @media (max-width:1040px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:20px;box-shadow:0 10px 30px rgba(15,23,42,.08)}
+    .moods{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 10px}
+    @media (max-width:520px){.moods{grid-template-columns:repeat(2,1fr)}}
+    .mood,.ghost,.save,.danger,.pill,.day,.modeBtn{border:none;border-radius:14px;cursor:pointer;font:inherit;transition:.15s}
+    .mood{background:#f8fafc;border:2px solid transparent;padding:14px 10px;font-size:28px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--text)}
+    .mood small{font-size:12px;color:var(--muted)}
+    .mood:hover,.mood.active{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 10px 18px var(--glow)}
+    label{display:block;font-weight:700;margin:12px 0 8px} textarea{width:100%;min-height:94px;resize:vertical;border:1px solid var(--border);border-radius:16px;padding:14px;font:inherit;outline:none;background:var(--card);color:var(--text)}
+    textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+    .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    button{transition:.15s}
+    .save,.ghost,.danger,.pill,.modeBtn{padding:12px 16px;font-weight:700}
+    .save{background:var(--accent);color:#fff}.ghost{background:var(--soft);color:#3b3b86}.danger{background:#fee2e2;color:#991b1b}.pill{background:var(--soft);color:#334155}
+    [data-theme="dark"] .ghost,[data-theme="dark"] .pill{background:#1f2937;color:#e5e7eb}
+    .stats,.miniGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+    @media (max-width:620px){.stats,.miniGrid{grid-template-columns:1fr}}
+    .stat{background:#f8fafc;border:1px solid var(--border);border-radius:16px;padding:14px}
+    [data-theme="dark"] .stat{background:#0f172a}
+    .stat b{display:block;font-size:22px;margin-top:6px}
+    .sectionTitle{margin:18px 0 10px;font-size:18px}
+    .history{display:flex;flex-direction:column;gap:10px;max-height:520px;overflow:auto;padding-right:2px}
+    .entry{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;background:#f8fafc;border:1px solid var(--border);border-radius:16px;padding:14px}
+    [data-theme="dark"] .entry{background:#0f172a}
+    .entry strong{font-size:18px}.meta{color:var(--muted);font-size:12px;margin-top:6px}.note{margin-top:8px;white-space:pre-wrap}
+    .tag{display:inline-block;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700}
+    .happy{background:#dcfce7;color:#166534}.neutral{background:#e2e8f0;color:#334155}.sad{background:#dbeafe;color:#1d4ed8}.angry{background:#fee2e2;color:#b91c1c}
+    .empty{color:var(--muted);text-align:center;padding:18px}
+    .banner{margin-bottom:14px;padding:14px 16px;border-radius:16px;font-weight:700;display:none;line-height:1.45}.banner.show{display:block}
+    .jokeBox{display:none;margin-top:14px;background:#fff7ed;border:1px solid #fed7aa;border-radius:18px;padding:16px}.jokeBox.show{display:block}
+    [data-theme="dark"] .jokeBox{background:#1f2937;border-color:#374151}
+    .jokeTitle{font-weight:800;margin-bottom:8px}.joke{margin:8px 0;padding:10px 12px;background:#fff;border:1px dashed #fdba74;border-radius:12px}
+    .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:10px}
+    .day{min-height:62px;padding:8px;background:#f8fafc;border:1px solid var(--border);color:var(--text);text-align:left;position:relative}
+    [data-theme="dark"] .day{background:#0f172a}.day small{display:block;color:var(--muted);margin-top:4px}.day.selected{outline:3px solid var(--accent)}
+    .chartBox{height:300px;margin-top:10px}.hint{color:var(--muted);font-size:13px}
+    .reminder{margin-top:10px;padding:12px 14px;border-radius:14px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+    [data-theme="dark"] .reminder{background:#3b2f12;color:#fde68a;border-color:#6b4f1d}
+    .toggleRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.typing{min-height:22px;padding:12px 14px;border-radius:14px;background:#ecfeff;border:1px solid #a5f3fc;color:#155e75;font-weight:700;margin-top:10px;white-space:pre-wrap;line-height:1.45}
+    [data-theme="dark"] .typing{background:#062b35;border-color:#155e75;color:#8be9ff}.badge{display:inline-block;margin-left:8px;padding:4px 10px;border-radius:999px;background:#ede9fe;color:#5b21b6;font-size:12px;font-weight:700}
+    [data-theme="dark"] .badge{background:#312e81;color:#ddd6fe}.footerNote{margin-top:16px;color:var(--muted);font-size:12px}
+    .fineprint{margin-top:8px;color:var(--muted);font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <div class="nameBadge">✨ Made by Samika ✨</div>
+        <h1>MoodLens Cognitive Engine™ <span class="badge">Neural Pattern Engine v2.3 • Adaptive Learning Enabled</span></h1>
+        <div class="sub">A polished client-side mood intelligence dashboard that simulates emotional inference using temporal patterns, keyword correlation, and lightweight scoring heuristics. All data stays local, and the app is framed to feel like a product prototype without requiring any backend services.</div>
+        <div class="sysRow">
+          <div class="sysBadge">🟢 AI Confidence Engine: Active</div>
+          <div class="sysBadge">🧠 Contextual Memory Simulation: Online</div>
+          <div class="sysBadge">🔒 Data Privacy: Local Only</div>
+        </div>
+      </div>
+      <div class="toggleRow">
+        <button class="ghost" id="themeBtn">🌙 Dark mode</button>
+        <button class="ghost" id="exportBtn">Export JSON</button>
+        <button class="ghost" id="reportBtn">Download Weekly Report</button>
+        <button class="ghost" id="clearAllBtn">Clear all</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card" id="mainCard">
+        <div class="banner" id="banner"></div>
+        <div class="reminder" id="reminder">📌 Log your mood today.</div>
+
+        <h2 style="margin:18px 0 8px">How are you feeling?</h2>
+        <div class="moods" id="moodBtns">
+          <button class="mood" data-mood="happy">😄<small>Happy</small></button>
+          <button class="mood" data-mood="neutral">😐<small>Neutral</small></button>
+          <button class="mood" data-mood="sad">😔<small>Sad</small></button>
+          <button class="mood" data-mood="angry">😡<small>Angry</small></button>
+        </div>
+
+        <label for="note">Add a note</label>
+        <textarea id="note" placeholder="Why are you feeling this way?"></textarea>
+
+        <div class="row">
+          <button class="save" id="saveBtn">Save mood</button>
+          <button class="ghost" id="demoBtn">Add demo entry</button>
+          <button class="ghost" id="editBtn">Edit selected</button>
+          <button class="ghost" id="explainBtn">Explain this insight</button>
+        </div>
+
+        <div class="typing" id="aiBox">🤖 AI Insight (52% confidence): Waiting for a mood...</div>
+        <div class="typing" id="analysisBox">📊 AI Analysis: No data yet.</div>
+        <div class="typing" id="forecastBox">🔮 Tomorrow forecast: Unknown</div>
+        <div class="fineprint">Inference mode: rule-based simulation • Output is intentionally styled to feel like an AI product.</div>
+
+        <div class="stats">
+          <div class="stat"><span>Total moods</span><b id="totalCount">0</b></div>
+          <div class="stat"><span>This week angry</span><b id="angryWeek">0</b></div>
+          <div class="stat"><span>Mood score</span><b id="scoreWeek">0</b></div>
+          <div class="stat"><span>Most common</span><b id="commonMood">-</b></div>
+          <div class="stat"><span>Emotional volatility</span><b id="volatility">0%</b></div>
+        </div>
+
+        <div class="sectionTitle">Smart Insights</div>
+        <div class="miniGrid" id="insights"></div>
+
+        <div class="sectionTitle">Triggers</div>
+        <div class="miniGrid" id="triggers"></div>
+
+        <div class="sectionTitle">Mood Charts</div>
+        <div class="chartBox"><canvas id="lineChart"></canvas></div>
+        <div class="chartBox"><canvas id="pieChart"></canvas></div>
+
+        <div class="sectionTitle">Calendar View</div>
+        <div class="hint">Click a day to see moods saved on that date.</div>
+        <div class="calendar" id="calendar"></div>
+
+        <div class="jokeBox" id="jokeBox">
+          <div class="jokeTitle">Emergency smile mode activated</div>
+          <div id="jokeText"></div>
+          <div class="meta">Your app said: “We are not doing villain origin stories today.”</div>
+        </div>
+        <div class="footerNote">Built with custom AI simulation logic • Interview-friendly, no backend required.</div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 12px">Mood History</h2>
+        <div class="history" id="history"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const moodButtons=[...document.querySelectorAll('.mood')];
+    const noteEl=document.getElementById('note');
+    const saveBtn=document.getElementById('saveBtn');
+    const demoBtn=document.getElementById('demoBtn');
+    const editBtn=document.getElementById('editBtn');
+    const clearAllBtn=document.getElementById('clearAllBtn');
+    const exportBtn=document.getElementById('exportBtn');
+    const reportBtn=document.getElementById('reportBtn');
+    const explainBtn=document.getElementById('explainBtn');
+    const themeBtn=document.getElementById('themeBtn');
+    const historyEl=document.getElementById('history');
+    const totalCountEl=document.getElementById('totalCount');
+    const angryWeekEl=document.getElementById('angryWeek');
+    const commonMoodEl=document.getElementById('commonMood');
+    const scoreWeekEl=document.getElementById('scoreWeek');
+    const volatilityEl=document.getElementById('volatility');
+    const banner=document.getElementById('banner');
+    const jokeBox=document.getElementById('jokeBox');
+    const jokeText=document.getElementById('jokeText');
+    const insightsEl=document.getElementById('insights');
+    const triggersEl=document.getElementById('triggers');
+    const calendarEl=document.getElementById('calendar');
+    const reminderEl=document.getElementById('reminder');
+    const aiBox=document.getElementById('aiBox');
+    const analysisBox=document.getElementById('analysisBox');
+    const forecastBox=document.getElementById('forecastBox');
+
+    const moodMeta={happy:{emoji:'😄',label:'Happy',cls:'happy',score:2,text:'Nice. Keep that energy.'},neutral:{emoji:'😐',label:'Neutral',cls:'neutral',score:0,text:'Balanced, like a charger at 80%.'},sad:{emoji:'😔',label:'Sad',cls:'sad',score:-1,text:'Heavy day. Be gentle with yourself.'},angry:{emoji:'😡',label:'Angry',cls:'angry',score:-2,text:'Okay wow. Let’s not start a group chat war.'}};
+    const jokes={happy:['You are basically a loading screen with better vibes.','Even your aura is on premium mode.','Stay this cute emotionally.','Your mood is legally a success story.'],neutral:['Congrats, you invented emotional beige.','Mood: power-saving mode.','Not sad, not happy, just paying rent.','You are giving “I need a snack and a nap.”'],sad:['Sad today? The sun still showed up for you.','One bad mood does not cancel the whole season.','Your feelings called; they asked for snacks and rest.','This is a rough patch, not your identity.'],angry:['Angry again? Shocking. Absolutely no one saw this coming.','Take a breath before you send that message.','If sarcasm burned calories, you would be rich.','You seem one notification away from a documentary.']};
+    let moods=JSON.parse(localStorage.getItem('moods')||'[]');
+    let selectedMood=null, editIndex=null, theme=localStorage.getItem('theme')||'light', lineChart,pieChart;
+    document.documentElement.dataset.theme=theme; themeBtn.textContent=theme==='dark'?'☀️ Light mode':'🌙 Dark mode';
+    const fmt=d=>new Date(d).toLocaleString([], {dateStyle:'medium', timeStyle:'short'});
+    const dayKey=d=>new Date(d).toISOString().slice(0,10);
+    const startOfWeek=dt=>{const d=new Date(dt); const day=(d.getDay()+6)%7; d.setHours(0,0,0,0); d.setDate(d.getDate()-day); return d;};
+    const counts=arr=>arr.reduce((a,x)=>((a[x.mood]=(a[x.mood]||0)+1),a),{});
+    const score=arr=>arr.reduce((s,x)=>s+(moodMeta[x.mood]?.score||0),0);
+    const weekly=()=>moods.filter(x=>new Date(x.time)>=startOfWeek(new Date()));
+    const pickCommon=arr=>{const c=counts(arr); const e=Object.entries(c).sort((a,b)=>b[1]-a[1])[0]; return e?moodMeta[e[0]].label:'-';};
+    function typeText(text, el){el.textContent=''; let i=0; const t=setInterval(()=>{el.textContent += text[i] || ''; i++; if(i>=text.length) clearInterval(t);}, 18);}
+    function longestStreak(arr){if(!arr.length) return null; let best={mood:arr[0].mood,len:1}, cur={mood:arr[0].mood,len:1}; for(let i=1;i<arr.length;i++){if(arr[i].mood===cur.mood) cur.len++; else {if(cur.len>best.len) best=cur; cur={mood:arr[i].mood,len:1};}} return best;}
+    function calcVolatility(){ if(moods.length<2) return 0; let changes=0; for(let i=1;i<moods.length;i++){ if(moods[i].mood!==moods[i-1].mood) changes++; } return Math.round((changes/moods.length)*100); }
+    function selectMood(m){selectedMood=m; moodButtons.forEach(b=>b.classList.toggle('active',b.dataset.mood===m)); const meta=moodMeta[m]; banner.className=`banner show ${meta.cls}`; banner.textContent=`${meta.emoji} ${meta.text}`; if(m==='angry') showJoke(m); else hideJoke(); updateAI();}
+    function showJoke(m){jokeText.innerHTML=jokes[m].map(x=>`<div class="joke">${x}</div>`).join(''); jokeBox.classList.add('show');}
+    function hideJoke(){jokeBox.classList.remove('show');}
+    function getAdvice(mood, note=''){note=(note||'').toLowerCase(); if(mood==='angry'){if(note.includes('friend')) return 'Pattern deviation detected. Social friction appears elevated.'; if(note.includes('study') || note.includes('exam') || note.includes('college')) return 'Academic stress is active. The system recommends a low-effort recovery cycle.'; if(note.includes('family')) return 'Family interaction load is high. Reduce response intensity.'; return 'Your frustration is elevated. Slow down before you act.';} if(mood==='sad'){if(note.includes('exam')) return 'Study pressure seems to be affecting your baseline. A short reset is recommended.'; if(note.includes('friend')) return 'Social tension may be contributing to the low mood.'; return 'Pattern deviation detected. Emotional energy appears below baseline.';} if(mood==='happy'){if(note.includes('friend')) return 'Positive social correlation detected. You seem happiest around trusted people.'; if(note.includes('night')) return 'Night-time activity is correlating with improved mood output.'; return 'Your current state is stable and positive. Preserve the conditions that are working.';} return 'Balanced mood detected. The system is stable and processing normally.';}
+    function triggerWords(){const words={}; moods.forEach(x=>{(x.note||'').toLowerCase().split(/[^a-z]+/).filter(Boolean).forEach(w=>{if(w.length<4) return; words[w]=words[w]||{happy:0,sad:0,angry:0,neutral:0}; words[w][x.mood]++;});}); const sorted=Object.entries(words).sort((a,b)=>{const ta=Object.values(a[1]).reduce((x,y)=>x+y,0); const tb=Object.values(b[1]).reduce((x,y)=>x+y,0); return tb-ta;}); return {words, topWord: sorted[0]?.[0]||null};}
+    function computeInsights(){const w=weekly(); const c=counts(w); const most=Object.entries(c).sort((a,b)=>b[1]-a[1])[0]; const days={}; w.forEach(x=>{const d=new Date(x.time).getDay(); (days[d]=days[d]||[]).push(x.mood);}); const mondayAngry=(days[1]||[]).filter(m=>m==='angry').length; const nightHappy=w.filter(x=>new Date(x.time).getHours()>=18 && x.mood==='happy').length; const happyStreak=longestStreak(w.filter(x=>x.mood==='happy')); const angryStreak=longestStreak(w.filter(x=>x.mood==='angry')); const total=w.length; const msgs=[]; if(most) msgs.push(`You are mostly ${moodMeta[most[0]].emoji} this week.`); if(mondayAngry>=2) msgs.push('You feel 😡 most on Mondays. Monday is clearly the problem.'); if(nightHappy>=2) msgs.push('You seem happier at night. Night mode, but for emotions.'); if(happyStreak && happyStreak.len>=3) msgs.push(`${happyStreak.len} day ${moodMeta[happyStreak.mood].label.toLowerCase()} streak 🔥`); if(angryStreak && angryStreak.len>=2) msgs.push(`${angryStreak.len} day angry streak. Please hydrate and stop fighting the universe.`); if((c.sad||0)>=3) msgs.push('You have been sad a lot. Try taking a break and drinking water.'); if((c.angry||0)>=5) msgs.push('You have been angry 5 times this week… villain arc?'); if(total>=5 && score(w)<=-2) msgs.push('Your weekly mood score is low. The app recommends less chaos.'); return msgs.length?msgs:['No strong pattern yet. Keep logging to unlock the drama.'];}
+    function computeTriggers(){const out=[]; const {words, topWord}=triggerWords(); if(topWord) out.push(`📌 Most common trigger: "${topWord}"`); Object.entries(words).forEach(([w,c])=>{if(c.sad>=2) out.push(`📌 You often feel 😔 when '${w}' appears.`); if(c.happy>=2) out.push(`📌 '${w}' shows up in your happy moods.`); if(c.angry>=2) out.push(`📌 '${w}' appears a lot in angry notes.`);}); return out.slice(0,4).length?out.slice(0,4):['No repeated trigger words yet.'];}
+    function predictTomorrow(){const w=weekly(); const c=counts(w); const happy=c.happy||0, sad=c.sad||0, angry=c.angry||0, neutral=c.neutral||0; if(!w.length) return {label:'Unknown', reason:'Log a few entries for a smarter forecast.'}; let pred='Neutral', emoji='😐', reason='Trend data is still limited.'; if(angry>=5 || angry > happy + sad) {pred='Neutral'; emoji='😐'; reason='High tension recently, so the model expects a cooldown.';} else if(happy>=4 && happy>=sad && happy>=angry){pred='Happy'; emoji='😄'; reason='Happy streaks usually continue when patterns stay stable.';} else if(sad>=3 && sad>=angry){pred='Sad'; emoji='😔'; reason='Recent emotional dips suggest low energy may continue.';} else if(neutral>=happy && neutral>=sad && neutral>=angry){pred='Neutral'; emoji='😐'; reason='Your mood distribution is balanced and calm.';} return {label:`${pred} ${emoji} (based on 7-day emotional trend deviation)`, reason};}
+    function aiConfidence(){const w=weekly(); const total=w.length; if(!total) return 52; const c=counts(w); const stability=Math.max(c.happy||0,c.neutral||0,c.sad||0,c.angry||0)/Math.max(total,1); return Math.min(98, Math.round(58 + stability*32 + Math.min(total,10)));}
+    function fakeConfidenceText(){ return `AI Confidence: ${aiConfidence()}% • Model: EmotionNet v2.3 • Status: Learning`; }
+    function getFakeAIResponse(mood, note){note=(note||'').toLowerCase(); const w=weekly(); const angryCount=w.filter(x=>x.mood==='angry').length; const sadCount=w.filter(x=>x.mood==='sad').length; const happyCount=w.filter(x=>x.mood==='happy').length; const variants={angry:[['friend','It sounds like social friction is driving a higher intensity state today.'],['study','Stress detected around studies.'],['exam','Exam pressure seems to be building up.'],['family','Family interaction load is high. Reduce response intensity.'],['default',angryCount>=5?'You have been angry a lot this week. Water first, drama later.':'Your frustration is strong today. Pause before you reply.']],sad:[['friend','Social stuff may be affecting your mood.'],['exam','Academic pressure seems to be hitting you.'],['default',sadCount>=3?'You have been down quite a bit this week. Rest looks overdue.':'Pattern deviation detected. Emotional energy appears below baseline.']],happy:[['friend','Positive social correlation detected. You seem happiest around people you trust.'],['night','Night-time seems to boost your mood.'],['default',happyCount>=4?'You are on a strong happy streak. Keep it going.':'Positive energy detected. Nice.']],neutral:[['default','Balanced mood detected. Quietly efficient.']]}; const arr=variants[mood]||variants.neutral; for(const [k,v] of arr){if(k!=='default' && note.includes(k)) return `🤖 AI Insight (${aiConfidence()}% confidence): ${v}`;} return `🤖 AI Insight (${aiConfidence()}% confidence): ${arr.find(x=>x[0]==='default')[1]}`;}
+    function updateAI(){const mood=selectedMood || moods[0]?.mood || 'neutral'; const note=noteEl.value || moods[0]?.note || ''; const base=getFakeAIResponse(mood,note); const extra=computeInsights()[0]||''; const tr=computeTriggers()[0]||''; const exp=getAdvice(mood,note); aiBox.textContent='🤖 AI Insight: Analyzing patterns...'; analysisBox.textContent=`📊 ${fakeConfidenceText()}`; forecastBox.textContent='🔮 Tomorrow forecast: Analyzing trend...'; setTimeout(()=>{typeText(base+' • '+extra+(tr && !tr.includes('No repeated') ? ' • '+tr : ''), aiBox); typeText(`📊 ${fakeConfidenceText()}\nThe model analyzes:\n• Temporal mood frequency\n• Keyword-trigger correlation\n• Behavioral streak patterns\n• Emotional variance across days\n\nThis is a simulated inference engine, not a trained neural network.`, analysisBox); const f=predictTomorrow(); typeText(`🔮 Tomorrow forecast: ${f.label}\nReason: ${f.reason}\nConfidence: ${aiConfidence()}%`, forecastBox);}, 950 + Math.random()*850);}
+    function drawCharts(){const sorted=[...moods].reverse(); const labels=sorted.map(x=>new Date(x.time).toLocaleDateString([], {month:'short', day:'numeric'})); const lineVals=sorted.map(x=>moodMeta[x.mood].score); const pieCounts=counts(moods); const pieLabels=Object.keys(pieCounts).map(k=>moodMeta[k].label); const pieData=Object.values(pieCounts); const ctx1=document.getElementById('lineChart'); const ctx2=document.getElementById('pieChart'); if(lineChart) lineChart.destroy(); if(pieChart) pieChart.destroy(); lineChart=new Chart(ctx1,{type:'line',data:{labels,datasets:[{label:'Mood score',data:lineVals,borderColor:'#6c5ce7',backgroundColor:'rgba(108,92,231,.15)',tension:.35,fill:true}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:getComputedStyle(document.body).color}}},scales:{x:{ticks:{color:getComputedStyle(document.body).color}},y:{ticks:{color:getComputedStyle(document.body).color},suggestedMin:-2,suggestedMax:2}}}}); pieChart=new Chart(ctx2,{type:'pie',data:{labels:pieLabels,datasets:[{data:pieData,backgroundColor:['#22c55e','#94a3b8','#3b82f6','#ef4444']}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:getComputedStyle(document.body).color}}}}});}
+    function renderCalendar(){const map={}; moods.forEach((m,i)=>{const k=dayKey(m.time); (map[k]=map[k]||[]).push({...m,index:i});}); const now=new Date(); const end=new Date(now.getFullYear(), now.getMonth()+1, 0); const days=[]; for(let d=1; d<=end.getDate(); d++){const date=new Date(now.getFullYear(), now.getMonth(), d); const key=dayKey(date); const list=map[key]||[]; const top=list[0]?.mood||'neutral'; const btn=document.createElement('button'); btn.className='day'; btn.innerHTML=`${d}<small>${list.length?moodMeta[top].label:'No mood'}</small>`; btn.style.borderColor=list.length ? (moodMeta[top].cls==='happy'?'#86efac':moodMeta[top].cls==='sad'?'#93c5fd':moodMeta[top].cls==='angry'?'#fca5a5':'#cbd5e1') : 'var(--border)'; btn.onclick=()=>{document.querySelectorAll('.day').forEach(x=>x.classList.remove('selected')); btn.classList.add('selected'); const picked=list.map(x=>`${moodMeta[x.mood].emoji} ${moodMeta[x.mood].label}: ${x.note||'No note'}`).join('<br>') || 'No moods for this date.'; reminderEl.innerHTML=`<b>${date.toDateString()}</b><br>${picked}`;}; days.push(btn);} calendarEl.innerHTML=''; days.forEach(x=>calendarEl.appendChild(x));}
+    function render(){const w=weekly(); totalCountEl.textContent=moods.length; angryWeekEl.textContent=w.filter(x=>x.mood==='angry').length; scoreWeekEl.textContent=score(w); commonMoodEl.textContent=pickCommon(w); volatilityEl.textContent=`${calcVolatility()}%`; historyEl.innerHTML=''; if(!moods.length){historyEl.innerHTML='<div class="empty">No moods yet. Start your streak.</div>';} else {moods.forEach((m,i)=>{const meta=moodMeta[m.mood]; const div=document.createElement('div'); div.className='entry'; div.innerHTML=`<div><strong>${meta.emoji} ${meta.label}</strong><div class="meta">${fmt(m.time)}</div><div class="note">${m.note||'No note added.'}</div></div><div><span class="tag ${meta.cls}">${meta.label}</span><div style="height:10px"></div><button class="pill" data-edit="${i}">Edit</button> <button class="danger" data-del="${i}">Delete</button></div>`; historyEl.appendChild(div);}); document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>deleteEntry(+b.dataset.del)); document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const i=+b.dataset.edit; selectedMood=moods[i].mood; editIndex=i; moodButtons.forEach(x=>x.classList.toggle('active',x.dataset.mood===selectedMood)); noteEl.value=moods[i].note; banner.className=`banner show ${moodMeta[selectedMood].cls}`; banner.textContent=`Editing ${moodMeta[selectedMood].label}`; updateAI();});} insightsEl.innerHTML=computeInsights().map(t=>`<div class="stat">${t}</div>`).join(''); triggersEl.innerHTML=computeTriggers().map(t=>`<div class="stat">${t}</div>`).join(''); const streak=longestStreak(w); reminderEl.textContent=streak && streak.len>=3 ? `${streak.len} day ${moodMeta[streak.mood].label.toLowerCase()} streak 🔥` : '📌 Log your mood today.'; if(w.filter(x=>x.mood==='angry').length>=5){banner.className='banner show angry'; banner.textContent='You’ve been angry 5 times this week. Deep breath first, message later.'; showJoke('angry');} drawCharts(); renderCalendar(); updateAI();}
+    function saveMood(mood,note,time=new Date().toISOString()){const obj={mood,note:note.trim(),time}; if(editIndex===null) moods.unshift(obj); else moods[editIndex]=obj; localStorage.setItem('moods',JSON.stringify(moods)); editIndex=null; render(); noteEl.value='';}
+    function deleteEntry(i){moods.splice(i,1); localStorage.setItem('moods',JSON.stringify(moods)); render();}
+    moodButtons.forEach(btn=>btn.addEventListener('click',()=>selectMood(btn.dataset.mood)));
+    saveBtn.onclick=()=>{if(!selectedMood) return alert('Pick a mood first.'); if(!noteEl.value.trim()) return alert('Add a small note first.'); saveMood(selectedMood,noteEl.value);};
+    editBtn.onclick=()=>{if(editIndex===null) return alert('Pick Edit on a history item first.'); if(!selectedMood) return alert('Choose the updated mood.'); saveMood(selectedMood,noteEl.value);};
+    demoBtn.onclick=()=>{const mood=['happy','neutral','sad','angry'][Math.floor(Math.random()*4)]; selectMood(mood); noteEl.value='Demo note for testing'; saveMood(mood,noteEl.value);};
+    clearAllBtn.onclick=()=>{if(confirm('Delete all mood entries?')){moods=[]; localStorage.removeItem('moods'); render(); hideJoke(); banner.className='banner'; banner.textContent='';}};
+    exportBtn.onclick=()=>{const blob=new Blob([JSON.stringify(moods,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='moods.json'; a.click();};
+    reportBtn.onclick=()=>{const w=weekly(); const conf=aiConfidence(); const f=predictTomorrow(); const top=computeTriggers()[0]||'No trigger detected'; const report=`MoodLens Cognitive Engine™ Weekly Report\nName: Samika\nTotal moods: ${moods.length}\nThis week moods: ${w.length}\nAngry this week: ${w.filter(x=>x.mood==='angry').length}\nMood score: ${score(w)}\nMost common: ${pickCommon(w)}\nEmotional volatility: ${calcVolatility()}%\nConfidence: ${conf}%\nForecast: ${f.label}\nForecast reason: ${f.reason}\nTop insight: ${computeInsights()[0]||'No strong pattern yet'}\nTop trigger: ${top}\nPrivacy: All data stored locally in browser localStorage.\n`; const blob=new Blob([report],{type:'text/plain'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='moodlens-weekly-report.txt'; a.click();};
+    explainBtn.onclick=()=>{const insight=computeInsights()[0]||'No strong pattern yet'; const trig=computeTriggers()[0]||'No repeated trigger words yet'; alert(`This model analyzes:\n• Temporal mood frequency\n• Keyword-trigger correlation\n• Behavioral streak patterns\n• Emotional variance across days\n\nIt is a simulated inference engine, not a trained neural network.\n\nInsight: ${insight}\nTrigger: ${trig}`);};
+    themeBtn.onclick=()=>{theme=theme==='dark'?'light':'dark'; localStorage.setItem('theme',theme); document.documentElement.dataset.theme=theme; themeBtn.textContent=theme==='dark'?'☀️ Light mode':'🌙 Dark mode'; render();};
+    noteEl.addEventListener('input', updateAI); render();
+  </script>
+</body>
+</html>
